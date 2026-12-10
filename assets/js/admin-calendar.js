@@ -349,7 +349,7 @@
                         <input type="date" id="bulk-block-end" placeholder="` + i18n.end_date + `">
                         <select id="bulk-status">
                             <option value="available">` + i18n.available + `</option>
-                            <option value="blocked">` + i18n.blocked + `</option>
+                            <option value="blocked" selected>` + i18n.blocked + `</option>
                             <option value="maintenance">` + i18n.maintenance + `</option>
                         </select>
                         <button type="button" class="button" id="bulk-set-status">` + i18n.apply_status + `</button>

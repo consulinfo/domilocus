@@ -872,7 +872,7 @@ class Domilocus_Frontend {
         <div class="domilocus-booking-form" data-apartment-id="<?php echo esc_attr($apartment_id); ?>">
             <h3><?php esc_html_e('Book This Apartment', 'domilocus'); ?></h3>
 
-            <form id="domilocus-booking-form">
+            <form id="domilocus-booking-form"><?php if ($privacy_url = get_privacy_policy_url()) { ?><p><a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener">Informativa sul trattamento dei dati personali</a></p><?php } ?>
                 <input type="hidden" name="apartment_id" value="<?php echo esc_attr($apartment_id); ?>">
 
                 <?php

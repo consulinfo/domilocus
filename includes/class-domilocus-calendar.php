@@ -326,6 +326,9 @@ class Domilocus_Calendar {
             }
         }
         
+        if ($updated > 0) {
+            do_action('domilocus_availability_changed', $apartment_id);
+        }
         /* translators: %d: number of dates updated */
         $message_fmt = __('%d dates updated successfully', 'domilocus');
         $message = sprintf($message_fmt, $updated);

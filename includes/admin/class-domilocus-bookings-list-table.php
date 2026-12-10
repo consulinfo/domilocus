@@ -75,7 +75,11 @@ class Domilocus_Bookings_List_Table extends WP_List_Table {
             'ical_import' => __('Calendario ICS', 'domilocus'),
         );
         $key = $platform !== '' ? $platform : $source;
-        return esc_html($labels[$key] ?? ($key !== '' ? $key : __('Non specificata', 'domilocus')));
+        $label = esc_html($labels[$key] ?? ($key !== '' ? $key : __('Non specificata', 'domilocus')));
+        $code = trim((string) ($item->platform_booking_code ?? ''));
+        return $code === '' ? $label : $label . '<br><small>' . esc_html(sprintf(
+            /* translators: %s: reservation number assigned by the booking platform. */
+            __('N. OTA %s', 'domilocus'), $code)) . '</small>';
     }
 
     private static function source_filter_sql($source) {
@@ -312,7 +316,8 @@ class Domilocus_Bookings_List_Table extends WP_List_Table {
             $search = '%' . $wpdb->esc_like($raw_search) . '%';
             if (is_numeric($raw_search)) {
                 $where[] = $wpdb->prepare(
-                    '(customer_name LIKE %s OR customer_email LIKE %s OR customer_phone LIKE %s OR source LIKE %s OR external_platform LIKE %s OR id = %d)',
+                    '(customer_name LIKE %s OR customer_email LIKE %s OR customer_phone LIKE %s OR source LIKE %s OR external_platform LIKE %s OR platform_booking_code LIKE %s OR id = %d)',
+                    $search,
                     $search,
                     $search,
                     $search,
@@ -322,7 +327,8 @@ class Domilocus_Bookings_List_Table extends WP_List_Table {
                 );
             } else {
                 $where[] = $wpdb->prepare(
-                    '(customer_name LIKE %s OR customer_email LIKE %s OR customer_phone LIKE %s OR source LIKE %s OR external_platform LIKE %s)',
+                    '(customer_name LIKE %s OR customer_email LIKE %s OR customer_phone LIKE %s OR source LIKE %s OR external_platform LIKE %s OR platform_booking_code LIKE %s)',
+                    $search,
                     $search,
                     $search,
                     $search,

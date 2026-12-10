@@ -1,0 +1,27 @@
+.dl-ota{--dl-border:#dce3eb;--dl-accent:#176b78;color:#25364a}
+.dl-ota>fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}
+.dl-ota input[type=number],.dl-ota input[type=time]{display:block;box-sizing:border-box;width:100%;max-width:220px;min-height:34px;margin:5px 0 0;border:1px solid #aab7c4;border-radius:5px;font-weight:400}
+.dl-ota [hidden]{display:none!important}
+.dl-ota .dl-ota-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;max-width:920px}
+.dl-ota .dl-ota-grid>p{margin:0}
+.dl-ota label{font-weight:600;font-size:13px}
+.dl-ota input[type=text],.dl-ota input[type=email],.dl-ota select,.dl-ota textarea{display:block;box-sizing:border-box;width:100%;margin:5px 0 0;border-color:#aab7c4;border-radius:5px;font-weight:400}
+.dl-ota input[type=text],.dl-ota input[type=email],.dl-ota select{min-height:34px;max-width:420px}
+.dl-ota textarea{resize:vertical;min-height:76px;line-height:1.5}
+.dl-ota .dl-ota-card{margin:14px 0;padding:16px;border:1px solid var(--dl-border);border-radius:8px;background:#fff}
+.dl-ota .dl-ota-details{margin:14px 0;border-top:1px solid var(--dl-border);padding-top:12px}
+.dl-ota summary{cursor:pointer;font-weight:600;padding:4px 0;color:#24596a}
+.dl-ota summary span{font-size:11px;font-weight:400;color:#526477;margin-left:10px}
+.dl-ota details[open]>summary{margin-bottom:14px}
+.dl-ota .dl-ota-note{padding:10px 14px;background:#f0f6f8;border-radius:6px;color:#425a69;font-size:12px}
+.dl-ota .dl-ota-remove{display:block;margin-top:12px;font-weight:400;font-size:12px;color:#71514f}
+.dl-ota .dl-ota-import{padding:16px;background:#f0f7f8;border:1px solid #cce0e4;border-radius:8px;margin:0 0 20px}
+.dl-ota h3{font-size:15px;margin:18px 0 8px}
+.dl-ota .dl-ota-import h3{margin-top:0}
+.dl-ota .dl-ota-actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
+.dl-ota .dl-ota-actions>label{flex:1 1 240px;max-width:420px}
+.dl-ota .dl-ota-actions input[type=file]{display:block;margin-top:8px;max-width:100%;font-weight:400}
+.dl-ota .description{font-weight:400;font-size:12px;color:#526477}
+.dl-ota .dl-ota-check{display:block;margin:18px 0 0;padding:12px;background:#f5f7fa;border-radius:6px;font-weight:400}
+.dl-ota #dl-import-result>p:has(input[type=checkbox]){padding:10px;background:#fff;border:1px solid var(--dl-border);border-radius:5px}
+@media(max-width:782px){.dl-ota .dl-ota-grid{grid-template-columns:1fr}.dl-ota .dl-ota-actions{align-items:stretch}.dl-ota input[type=text],.dl-ota input[type=email],.dl-ota select{max-width:none}.dl-ota .dl-ota-card{padding:12px}}

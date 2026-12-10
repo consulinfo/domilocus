@@ -2,9 +2,9 @@
 Contributors: consulinfolm
 Tags: booking, reservations, vacation-rentals, property-management, calendar
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.5.41
+Stable tag: 1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,23 @@ Update with Starter 1.6.39 and Premium 1.2.25 when installed. Guest app accounts
 Security update: old guest and receipt links are revoked. Update Starter to 1.6.38, Premium to 1.2.24 and DomiCheck to 1.0.101 together when installed. Reissue guest links and update external apps to use booking tokens.
 
 == Changelog ==
+
+= 1.6 =
+* Revised booking editor with missing-field navigation, property-specific OTA settings and Booking extension import for existing calendar stays.
+
+= 1.5.42-rc5 =
+* Authenticated Booking browser-extension import with explicit property selection, duplicate checks and atomic booking/calendar creation.
+
+= 1.5.42-rc4 =
+* Per-channel cancellation and damage settings for Booking, Airbnb, Vrbo and direct bookings, with explicit reviewed booking copies.
+* Reuse property house rules or maintain a channel-specific text; Vrbo card-on-file draft defaults to EUR 500 for newly added plans.
+* Geometry-aware Italian Booking PDF import with separate accommodation amount, occupancy and tax notes; no inferred payment or anonymized values.
+* Optional next-week Thursday payout reminder, separate from guest payment.
+
+= 1.5.42-rc3 =
+* Compact OTA forms: single-line names and codes, grouped conditions, collapsible property plans and prominent PDF import.
+* Fix PDF module loading on hosts that serve .mjs files as plain text; use .js filenames with explicit worker URL.
+* Preview: move OTA contract conditions and PDF import into the main booking column, after booking details.
 
 = 1.5.41 =
 * Added: OTA rate plans per property, booking-specific conditions and personal signer email.

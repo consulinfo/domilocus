@@ -15,9 +15,27 @@ class Domilocus_Booking_Form {
      * Initialize
      */
     public static function init() {
+        add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_assets'));
         add_action('admin_post_domilocus_save_booking', array(__CLASS__, 'save_booking'));
     }
     
+    public static function enqueue_assets() {
+        // These read-only route parameters only select the editor assets.
+        $page = sanitize_key(wp_unslash($_GET['page'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $action = sanitize_key(wp_unslash($_GET['action'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ($page !== 'domilocus-bookings' || !in_array($action, array('add', 'edit'), true)) {
+            return;
+        }
+        wp_enqueue_style(
+            'domilocus-admin-booking-form',
+            DOMILOCUS_PLUGIN_URL . 'assets/css/admin-booking-form.css',
+            array(),
+            DOMILOCUS_VERSION
+        );
+        wp_enqueue_style('domilocus-booking-workspace', DOMILOCUS_PLUGIN_URL . 'assets/css/booking-workspace.css', array('domilocus-admin-booking-form'), DOMILOCUS_VERSION);
+        wp_enqueue_script('domilocus-booking-workspace', DOMILOCUS_PLUGIN_URL . 'assets/js/booking-workspace.js', array(), DOMILOCUS_VERSION, true);
+    }
+
     /**
      * Render add/edit booking page
      */
@@ -91,20 +109,14 @@ class Domilocus_Booking_Form {
             $special_checkout_time = (string) domilocus_get_booking_meta($booking_id, '_domilocus_special_checkout_time', true);
         }
         
-        // Enqueue styles
-        wp_enqueue_style(
-            'domilocus-admin-booking-form',
-            DOMILOCUS_PLUGIN_URL . 'assets/css/admin-booking-form.css',
-            array(),
-            DOMILOCUS_VERSION
-        );
-        
         ?>
-        <div class="wrap">
+        <div class="wrap dl-booking-editor">
             <h1>
                 <?php echo $is_edit 
-                    ? esc_html__('Edit Booking', 'domilocus')
-                    : esc_html__('Add Booking', 'domilocus'); ?>
+                    ? sprintf(
+                        /* translators: %d: internal booking number. */
+                        esc_html__('Prenotazione #%d', 'domilocus'), absint($booking_id))
+                    : esc_html__('Nuova prenotazione', 'domilocus'); ?>
             </h1>
             
             <?php 
@@ -174,6 +186,16 @@ class Domilocus_Booking_Form {
                     <input type="hidden" name="booking_id" value="<?php echo absint($booking_id); ?>">
                 <?php endif; ?>
                 
+                <div class="dl-booking-bar" hidden>
+                    <dl><?php foreach (array('booking_source' => 'Provenienza', 'platform_booking_code' => 'Numero prenotazione OTA', 'status' => 'Prenotazione', 'payment_status' => 'Pagamento') as $field => $label) : ?>
+                        <div><dt><?php echo esc_html($label); ?></dt><dd data-dl-read="<?php echo esc_attr($field); ?>"></dd></div>
+                    <?php endforeach; ?></dl>
+                </div>
+                <nav aria-label="Sezioni della prenotazione" class="dl-booking-nav" hidden>
+                    <?php foreach (array('stay' => 'Soggiorno e ospiti', 'contract' => 'Tariffa e contratto', 'payment' => 'Pagamenti', 'arrival' => 'Accoglienza e note') as $key => $title) : ?>
+                        <button type="button" data-dl-open="<?php echo esc_attr($key); ?>"><?php echo esc_html($title); ?></button>
+                    <?php endforeach; ?>
+                </nav>
                 <div id="poststuff">
                     <div id="post-body" class="metabox-holder columns-2">
                         
@@ -181,15 +203,15 @@ class Domilocus_Booking_Form {
                         <div id="post-body-content">
                             
                             <!-- Customer Information -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="stay">
                                 <div class="postbox-header">
-                                    <h2><?php esc_html_e('Customer Information', 'domilocus'); ?></h2>
+                                    <h2><?php esc_html_e('Chi ha prenotato', 'domilocus'); ?></h2>
                                 </div>
                                 <div class="inside">
                                     <table class="form-table">
                                         <tr>
                                             <th scope="row">
-                                                <label for="customer_name"><?php esc_html_e('Customer Name', 'domilocus'); ?> <span class="required">*</span></label>
+                                                <label for="customer_name"><?php esc_html_e('Nome del prenotante / referente', 'domilocus'); ?> <span class="required">*</span></label>
                                             </th>
                                             <td>
                                                 <input type="text" id="customer_name" name="customer_name" 
@@ -253,12 +275,17 @@ class Domilocus_Booking_Form {
                             </div>
                             
                             <!-- Booking Details -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="stay">
                                 <div class="postbox-header">
-                                    <h2><?php esc_html_e('Booking Details', 'domilocus'); ?></h2>
+                                    <h2><?php esc_html_e('Dati del soggiorno', 'domilocus'); ?></h2>
                                 </div>
                                 <div class="inside">
                                     <table class="form-table">
+                                        <tr data-dl-only="ota">
+                                            <th scope="row"><label for="platform_booking_code">Numero prenotazione OTA</label></th>
+                                            <td><input type="text" class="regular-text" name="platform_booking_code" id="platform_booking_code" value="<?php echo esc_attr($booking->platform_booking_code ?? ''); ?>">
+                                                <p class="description">Numero della conferma, compilato quando il portale lo comunica.</p></td>
+                                        </tr>
                                         <tr>
                                             <th scope="row">
                                                 <label for="apartment_id"><?php esc_html_e('Apartment', 'domilocus'); ?> <span class="required">*</span></label>
@@ -319,8 +346,17 @@ class Domilocus_Booking_Form {
                                 </div>
                             </div>
                             
+                            <?php
+                            /**
+                             * Fires in the main booking form, after the booking details.
+                             *
+                             * @param int $booking_id Booking ID, or zero for a new booking.
+                             */
+                            do_action( 'domilocus_booking_main_boxes', $booking_id );
+                            ?>
+
                             <!-- Orari speciali -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2><?php esc_html_e('Orario speciale check-in/check-out', 'domilocus'); ?></h2>
                                 </div>
@@ -349,7 +385,7 @@ class Domilocus_Booking_Form {
                             </div>
 
                             <!-- Notes -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2><?php esc_html_e('Notes', 'domilocus'); ?></h2>
                                 </div>
@@ -386,7 +422,7 @@ class Domilocus_Booking_Form {
                             <?php
                             $is_ota_booking = $is_edit && (
                                 !empty($booking->external_platform)
-                                || in_array(($booking->source ?? ''), array('ical_import', 'ical', 'booking.com', 'airbnb', 'vrbo', 'expedia', 'ota'), true)
+                                || in_array(($booking->source ?? ''), array('ical_import', 'ical', 'booking', 'booking.com', 'airbnb', 'vrbo', 'expedia', 'ota'), true)
                             );
                             $payment_platform_key = !empty($booking->external_platform)
                                 ? Domilocus_Settings::normalize_platform_key($booking->external_platform)
@@ -396,9 +432,9 @@ class Domilocus_Booking_Form {
                             $payment_rule_next_payout = Domilocus_Settings::get_platform_next_payout_date($payment_platform_key, $booking->check_out ?? '');
                             ?>
                             <!-- Status -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="stay">
                                 <div class="postbox-header">
-                                    <h2><?php esc_html_e('Status', 'domilocus'); ?></h2>
+                                    <h2><?php esc_html_e('Provenienza e stato', 'domilocus'); ?></h2>
                                 </div>
                                 <div class="inside">
                                     <div class="misc-pub-section">
@@ -425,6 +461,9 @@ class Domilocus_Booking_Form {
                                     <?php
                                     $source_value = strtolower(trim((string) ($defaults['source'] ?? 'admin')));
                                     $platform_value = strtolower(trim((string) ($defaults['external_platform'] ?? '')));
+                                    $imported_source = $is_edit && $source_value !== '' && $source_value !== 'admin';
+                                    $source_aliases = array('ical' => 'ical_import', 'booking.com' => 'booking', 'direct' => 'website', 'frontend' => 'website', 'manual_admin' => 'admin', 'website_pending' => 'website');
+                                    $source_value = $source_aliases[$source_value] ?? $source_value;
                                     if ($platform_value === '' && $source_value === 'booking') {
                                         $platform_value = 'booking.com';
                                     }
@@ -433,8 +472,14 @@ class Domilocus_Booking_Form {
 
                                     <div class="misc-pub-section" style="margin-top: 12px;">
                                         <label for="booking_source"><?php esc_html_e('Sorgente prenotazione', 'domilocus'); ?></label>
-                                        <select id="booking_source" name="booking_source" class="widefat" style="margin-top: 5px;">
-                                            <option value="admin" <?php selected($source_value, 'admin'); ?>><?php esc_html_e('Admin manuale', 'domilocus'); ?></option>
+                                        <?php if ($imported_source) : ?>
+                                            <input type="hidden" name="booking_source" value="<?php echo esc_attr($source_value); ?>">
+                                        <?php endif; ?>
+                                        <select id="booking_source" name="booking_source" class="widefat" style="margin-top: 5px;" <?php disabled($imported_source); ?>>
+                                            <?php if ($imported_source && !in_array($source_value, array('admin','website','booking','airbnb','vrbo','expedia','app_guest','ota','ical_import'), true)) : ?>
+                                                <option selected value="<?php echo esc_attr($source_value); ?>"><?php echo esc_html($source_value); ?></option>
+                                            <?php endif; ?>
+                                            <option value="admin" <?php selected($source_value, 'admin'); ?>><?php esc_html_e('Diretta da operatore', 'domilocus'); ?></option>
                                             <option value="website" <?php selected($source_value, 'website'); ?>><?php esc_html_e('Sito web', 'domilocus'); ?></option>
                                             <option value="booking" <?php selected($source_value, 'booking'); ?>>Booking.com</option>
                                             <option value="airbnb" <?php selected($source_value, 'airbnb'); ?>>Airbnb</option>
@@ -477,7 +522,7 @@ class Domilocus_Booking_Form {
                                             var value = sourceEl.value || '';
                                             if (map[value]) {
                                                 platformEl.value = map[value];
-                                            } else if (value === 'admin' || value === 'app_guest') {
+                                            } else if (value === 'admin' || value === 'app_guest' || value === 'website') {
                                                 platformEl.value = '';
                                             }
                                         });
@@ -550,9 +595,9 @@ class Domilocus_Booking_Form {
                             </div>
                             
                             <!-- Payment Details -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="payment">
                                 <div class="postbox-header">
-                                    <h2><?php esc_html_e('Payment Details', 'domilocus'); ?></h2>
+                                    <h2><?php esc_html_e('Pagamento del soggiorno', 'domilocus'); ?></h2>
                                 </div>
                                 <div class="inside">
                                     <div class="misc-pub-section">
@@ -587,15 +632,12 @@ class Domilocus_Booking_Form {
                                                class="widefat" style="margin-top: 5px;">
                                         <p class="description"><?php esc_html_e('External payment reference', 'domilocus'); ?></p>
                                     </div>
-                                    <?php if ($is_ota_booking && !empty($payment_rule_summary)) : ?>
-                                        <p class="description" style="margin-top:12px;"><?php echo esc_html($payment_rule_summary); ?></p>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                             
                             <!-- Codice Accesso APP -->
                             <?php if ($is_edit && self::is_smart_checkin_enabled()): ?>
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2>📱 <?php esc_html_e('Codice Accesso APP', 'domilocus'); ?></h2>
                                 </div>
@@ -744,7 +786,7 @@ class Domilocus_Booking_Form {
                                 </div>
                             </div>
                             <?php elseif ($is_edit): ?>
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2>📱 <?php esc_html_e('Codice Accesso APP', 'domilocus'); ?></h2>
                                 </div>
@@ -769,7 +811,7 @@ class Domilocus_Booking_Form {
                             <?php if ($is_edit): ?>
                             <?php $guest_summary_url = class_exists('Domilocus_Booking') ? Domilocus_Booking::get_confirmation_url($booking_id) : ''; ?>
                             <?php if ($guest_summary_url !== ''): ?>
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2>🔗 Pagina ospite</h2>
                                 </div>
@@ -783,7 +825,7 @@ class Domilocus_Booking_Form {
                                 </div>
                             </div>
                             <?php else: ?>
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="arrival">
                                 <div class="postbox-header">
                                     <h2>🔗 Pagina ospite</h2>
                                 </div>
@@ -796,7 +838,7 @@ class Domilocus_Booking_Form {
                             <?php endif; ?>
 
                             <!-- Publish -->
-                            <div class="postbox">
+                            <div class="postbox" data-dl-panel="save">
                                 <div class="postbox-header">
                                     <h2><?php esc_html_e('Save', 'domilocus'); ?></h2>
                                 </div>
@@ -892,7 +934,7 @@ class Domilocus_Booking_Form {
             ? sanitize_text_field(wp_unslash($_POST['booking_source']))
             : (isset($_POST['source']) ? sanitize_text_field(wp_unslash($_POST['source'])) : 'admin');
         $normalized_source = strtolower(trim((string) $raw_source));
-        $allowed_sources = array('admin', 'direct', 'booking', 'airbnb', 'vrbo', 'expedia', 'app_guest', 'ota', 'ical_import', 'ical');
+        $allowed_sources = array('admin', 'direct', 'website', 'website_pending', 'booking', 'airbnb', 'vrbo', 'expedia', 'app_guest', 'ota', 'ical_import', 'ical');
         if (!in_array($normalized_source, $allowed_sources, true)) {
             $normalized_source = 'admin';
         }

@@ -81,7 +81,7 @@ class Domilocus_Admin {
                 'domilocus-admin-calendar',
                 DOMILOCUS_PLUGIN_URL . 'assets/js/admin-calendar.js',
                 array('jquery'),
-                DOMILOCUS_VERSION,
+                filemtime(DOMILOCUS_PLUGIN_DIR . 'assets/js/admin-calendar.js'),
                 true
             );
             
@@ -847,6 +847,7 @@ class Domilocus_Admin {
         }
         
         if ($result !== false) {
+            do_action('domilocus_availability_changed', $apartment_id);
             wp_send_json_success('Day details saved successfully');
         }
 
@@ -889,9 +890,14 @@ class Domilocus_Admin {
         $table_name = $wpdb->prefix . 'domilocus_availability';
         
         $success_count = 0;
-        $current_date = $start_date;
-        
-        while ($current_date <= $end_date) {
+        $current = DateTimeImmutable::createFromFormat('!Y-m-d', $start_date);
+        $end = DateTimeImmutable::createFromFormat('!Y-m-d', $end_date);
+        if (!$current || !$end || $current->format('Y-m-d') !== $start_date || $end->format('Y-m-d') !== $end_date) {
+            wp_send_json_error('Invalid date format');
+        }
+        $expected_count = (int) $current->diff($end)->days + 1;
+        while ($current <= $end) {
+            $current_date = $current->format('Y-m-d');
             $data = array(
                 'apartment_id' => $apartment_id,
                 'date' => $current_date,
@@ -935,9 +941,14 @@ class Domilocus_Admin {
             }
             
             // Move to next day
-            $current_date = wp_date('Y-m-d', strtotime($current_date . ' +1 day'));
+            $current = $current->modify('+1 day');
         }
-        
+        if ($success_count > 0 && $bulk_action === 'bulk_set_status') {
+            do_action('domilocus_availability_changed', $apartment_id);
+        }
+        if ($success_count !== $expected_count) {
+            wp_send_json_error(sprintf('Salvati %1$d giorni su %2$d. Controlla i dati e riprova.', $success_count, $expected_count));
+        }
         wp_send_json_success("Updated $success_count days successfully");
     }
 }
