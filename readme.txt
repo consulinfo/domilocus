@@ -202,6 +202,45 @@ Security update: old guest and receipt links are revoked. Update Starter to 1.6.
 = 1.6 =
 * Revised booking editor with missing-field navigation, property-specific OTA settings and Booking extension import for existing calendar stays.
 
+= 1.5.42-rc18 =
+* Associazione della prenotazione Booking al soggiorno da calendario.
+
+= 1.5.42-rc17 =
+* Evidenziazione dei dati mancanti e importazione parziale.
+
+= 1.5.42-rc16 =
+* Scheda prenotazione e collegamento con i calendari OTA.
+
+= 1.5.42-rc15 =
+* Riconoscimento della provenienza OTA.
+
+= 1.5.42-rc14 =
+* Numero di prenotazione OTA nella scheda.
+
+= 1.5.42-rc13 =
+* Regole della casa tramite QR.
+
+= 1.5.42-rc12 =
+* Catalogo tariffe per prenotazioni manuali.
+
+= 1.5.42-rc11 =
+* Numerazione delle pagine del contratto.
+
+= 1.5.42-rc10 =
+* Impaginazione del contratto.
+
+= 1.5.42-rc9 =
+* Danni nelle prenotazioni dirette.
+
+= 1.5.42-rc8 =
+* Recupero del CIN nelle prenotazioni.
+
+= 1.5.42-rc7 =
+* Evidenze della procedura di check-in e firma.
+
+= 1.5.42-rc6 =
+* Versione documentata negli archivi; dettagli delle modifiche non disponibili.
+
 = 1.5.42-rc5 =
 * Authenticated Booking browser-extension import with explicit property selection, duplicate checks and atomic booking/calendar creation.
 
@@ -214,6 +253,13 @@ Security update: old guest and receipt links are revoked. Update Starter to 1.6.
 = 1.5.42-rc3 =
 * Compact OTA forms: single-line names and codes, grouped conditions, collapsible property plans and prominent PDF import.
 * Fix PDF module loading on hosts that serve .mjs files as plain text; use .js filenames with explicit worker URL.
+* Preview: move OTA contract conditions and PDF import into the main booking column, after booking details.
+
+= 1.5.42-rc2 =
+* Fix PDF module loading on hosts that serve .mjs files as plain text; use .js filenames with explicit worker URL.
+* Preview: move OTA contract conditions and PDF import into the main booking column, after booking details.
+
+= 1.5.42-rc1 =
 * Preview: move OTA contract conditions and PDF import into the main booking column, after booking details.
 
 = 1.5.41 =
@@ -523,6 +569,9 @@ Security update: old guest and receipt links are revoked. Update Starter to 1.6.
 * Fixed: dashboard/top-menu routing and malformed admin URL normalization to prevent "page not found"/permission edge cases.
 * Fixed: security/code-quality hardening for escaping, input sanitization, nonce flow documentation, and PHPCS compatibility.
 
+= 1.0.19 =
+* Versione documentata negli archivi; dettagli delle modifiche non disponibili.
+
 = 1.0.17 =
 * Fixed: iCal sync no longer creates duplicate bookings for records imported before v1.0.16 (orphan-adopt: existing records with NULL ical_uid and matching apartment/check-in are updated instead of re-inserted).
 * Added: `platform_booking_code` column to store the OTA reservation code (e.g. VRBO ID-XXXXXXX, Airbnb HMXXXXXXX) parsed from the iCal DESCRIPTION field.
@@ -563,6 +612,9 @@ Security update: old guest and receipt links are revoked. Update Starter to 1.6.
 * Added: admin visibility for booking date-change payment integrations in Bookings list.
 * Added: improved status labels for pending payment integrations after booking modifications.
 * Improved: compatibility with Starter add-on date modification flow while keeping core free release stable.
+
+= 1.0.9 =
+* Versione documentata negli archivi; dettagli delle modifiche non disponibili.
 
 = 1.0.8 =
 * Added: `domilocus_calculated_price` filter hook to allow pricing addons (Professional) to modify the final calculation.
