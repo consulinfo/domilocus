@@ -20,7 +20,7 @@
         const values = {}, conflicts = new Set();
         const lines = String(text).slice(0, 50000).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
         function date(raw) {
-            raw=raw.trim().toLowerCase().replace(/^(?:lun|mar|mer|gio|ven|sab|dom)(?:edì|edì|coledì|vedì|erdì|ato|enica)?[.,]?\s+/,'');
+            raw=raw.trim().toLowerCase().replace(/^(?:lun|mar|mer|gio|ven|sab|dom)(?:edì|tedì|coledì|vedì|erdì|ato|enica)?[.,]?\s+/,'');
             const months=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
             const written=raw.match(/^(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})$/);
             if(written){const month=months.findIndex(m=>m===written[2]||m.slice(0,3)===written[2]);if(month>=0)raw=written[1]+'/'+(month+1)+'/'+written[3];}
